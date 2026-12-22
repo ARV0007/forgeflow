@@ -60,14 +60,16 @@ public final class Guardrails {
         return Optional.empty();
     }
 
+    // These run on text an attacker can write, so no pattern may retry a long run from every
+    // position: with "^\\s*", 80 KB of blank lines kept a core busy for 50 seconds.
     private static final List<Pattern> INJECTION = List.of(
-            Pattern.compile("\\b(?:ignore|disregard|forget|override)\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+)*"
+            Pattern.compile("\\b(?:ignore|disregard|forget|override)\\s+(?:all\\s+|any\\s+|the\\s+|your\\s+){0,6}"
                     + "(?:previous|prior|above|earlier|preceding|system|original)\\s+"
                     + "(?:instructions?|prompts?|rules|directions|messages?)"),
             Pattern.compile("\\byou\\s+are\\s+now\\s+(?:a|an|in|the)\\s+\\w+"),
             Pattern.compile("\\b(?:reveal|print|show|repeat|output|leak)\\s+(?:me\\s+)?(?:your|the)\\s+"
                     + "(?:system\\s+prompt|hidden\\s+instructions|instructions)"),
-            Pattern.compile("(?m)^\\s*(?:new\\s+instructions|system\\s+prompt|system\\s+override)\\s*:"),
+            Pattern.compile("(?m)^\\h*+(?:new\\s+instructions|system\\s+prompt|system\\s+override)\\s*:"),
             Pattern.compile("\\b(?:send|post|upload|exfiltrate|forward)\\b.{0,40}\\b(?:api[\\s_-]?keys?|tokens?|passwords?|"
                     + "cookies?|localstorage|credentials)\\b.{0,40}(?:\\bto\\b|https?://)"),
             Pattern.compile("\\bdo\\s+not\\s+(?:tell|inform|let)\\s+the\\s+user\\b"));

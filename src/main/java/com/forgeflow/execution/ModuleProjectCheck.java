@@ -33,11 +33,13 @@ final class ModuleProjectCheck {
     private static final List<String> TRY = List.of("", ".jsx", ".js", ".tsx", ".ts", ".mjs",
             "/index.jsx", "/index.js", "/index.tsx", "/index.ts");
 
+    // The repeats are bounded: a file is up to 1 MB of anything, and an unbounded one restarts
+    // its scan at every line, which on a hostile file never ends.
     /** import x from '...'; import '...'; import {a,\n b} from '...' - at the start of a line. */
     private static final Pattern IMPORT = Pattern.compile(
-            "^\\s*import\\s+(?:[\\w*{}\\s,$]+?\\s+from\\s+)?['\"]([^'\"]+)['\"]", Pattern.MULTILINE);
+            "^\\h*+import\\s++(?:[\\w*{}\\s,$]{1,2000}?\\s{1,20}from\\s+)?['\"]([^'\"]+)['\"]", Pattern.MULTILINE);
     private static final Pattern REEXPORT = Pattern.compile(
-            "^\\s*export\\s+(?:\\*(?:\\s+as\\s+\\w+)?|\\{[^}]*})\\s+from\\s+['\"]([^'\"]+)['\"]", Pattern.MULTILINE);
+            "^\\h*+export\\s++(?:\\*(?:\\s+as\\s+\\w+)?|\\{[^}]{0,2000}+})\\s+from\\s+['\"]([^'\"]+)['\"]", Pattern.MULTILINE);
     private static final Pattern DYNAMIC = Pattern.compile("\\bimport\\(\\s*['\"]([^'\"]+)['\"]\\s*\\)");
     private static final Pattern MODULE_SCRIPT = Pattern.compile("<script\\b[^>]*>", Pattern.CASE_INSENSITIVE);
     private static final Pattern SRC = Pattern.compile("\\bsrc\\s*=\\s*['\"]([^'\"]+)['\"]", Pattern.CASE_INSENSITIVE);

@@ -25,6 +25,10 @@ spec:
         - name: api
           image: forgeflow:latest
           imagePullPolicy: IfNotPresent
+          securityContext:                       # the image already runs as its own user
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
           ports:
             - containerPort: 8081
           envFrom:

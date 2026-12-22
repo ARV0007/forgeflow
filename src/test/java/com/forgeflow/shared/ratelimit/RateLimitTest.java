@@ -84,4 +84,19 @@ class RateLimitTest extends ApiTestSupport {
         // Ordinary reads are a different, much larger bucket.
         get("/api/v1/projects/" + id + "/files", a, 200);
     }
+
+    /** The same guess, spelled /l%6Fgin: before the December 2026 audit it was never counted. */
+    @Test
+    void passwordGuessesCanNotHideBehindAnEncodedPath() throws Exception {
+        String ip = freshIp();
+        int last = 0;
+        for (int i = 0; i < 4; i++) {
+            last = mvc.perform(MockMvcRequestBuilders.post(java.net.URI.create("/api/v1/auth/l%6Fgin"))
+                            .with(r -> { r.setRemoteAddr(ip); return r; })
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"email\":\"nobody@test.dev\",\"password\":\"guess-guess\"}"))
+                    .andReturn().getResponse().getStatus();
+        }
+        assertThat(last).isEqualTo(429);
+    }
 }

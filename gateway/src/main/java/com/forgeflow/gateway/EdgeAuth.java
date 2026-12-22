@@ -23,6 +23,11 @@ public class EdgeAuth {
     private final SecretKey key;
 
     public EdgeAuth(String secret) {
+        if (secret == null || secret.isBlank() || secret.startsWith("change-me-in-env")
+                || secret.startsWith("replace-with-at-least")) {
+            throw new IllegalStateException("The gateway needs the same private JWT_SECRET as the services "
+                    + "(openssl rand -base64 48)");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 

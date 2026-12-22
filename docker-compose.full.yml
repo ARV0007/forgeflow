@@ -17,11 +17,12 @@
 # FORGEFLOW_INDEXER_ENABLED), not a fork of the code.
 #
 # GOOGLE_API_KEY and JWT_SECRET come from your shell or a .env file next to
-# this one. Without a key, set FORGEFLOW_LLM_PROVIDER=demo for the offline model.
+# this one. JWT_SECRET is required (the gateway and both APIs share it). Without a
+# GOOGLE_API_KEY, set FORGEFLOW_LLM_PROVIDER=demo for the offline model.
 
 x-forgeflow-env: &forgeflow-env
   DB_URL: jdbc:postgresql://postgres:5432/forgeflow
-  JWT_SECRET: ${JWT_SECRET:-change-me-in-env-this-is-local-only-0123456789}
+  JWT_SECRET: ${JWT_SECRET:?set it in .env, e.g. JWT_SECRET=$$(openssl rand -base64 48)}
   GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
   FORGEFLOW_LLM_PROVIDER: ${FORGEFLOW_LLM_PROVIDER:-gemini}
   FORGEFLOW_SANDBOX_PROVIDER: in-process
@@ -43,9 +44,9 @@ services:
   gateway:
     build: ./gateway
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-env-this-is-local-only-0123456789}
+      JWT_SECRET: ${JWT_SECRET:?set it in .env, e.g. JWT_SECRET=$$(openssl rand -base64 48)}
       # Two API instances, taking turns; a refused connection moves on to the
       # other. Possible because the API keeps no state of its own: chat locks,
       # the preview Logs Stream and rate limits are in Redis.
@@ -169,14 +170,14 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.12.4
     ports:
-      - "6333:6333"             # Qdrant dashboard at /dashboard
+      - "127.0.0.1:6333:6333"             # Qdrant dashboard at /dashboard
     volumes:
       - full-qdrant:/qdrant/storage
 
   zipkin:
     image: openzipkin/zipkin:3
     ports:
-      - "9411:9411"             # traces, including request -> Kafka -> worker
+      - "127.0.0.1:9411:9411"             # traces, including request -> Kafka -> worker
 
 volumes:
   full-pgdata:

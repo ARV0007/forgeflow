@@ -50,6 +50,8 @@ public class ProxyFilter extends OncePerRequestFilter {
     private static final Set<String> NOT_RETURNED = Set.of("connection", "keep-alive", "transfer-encoding",
             "trailer", "upgrade", "content-length", ":status");
 
+    static final int MAX_BODY = 25 * 1024 * 1024;
+
     private final RouteTable routes;
     private final EdgeAuth auth;
     private final HttpClient http = HttpClient.newBuilder()
@@ -113,7 +115,13 @@ public class ProxyFilter extends OncePerRequestFilter {
         if (req.getHeader("traceparent") == null) {
             out.header("traceparent", "00-" + hex(16) + "-" + hex(8) + "-01");   // start the trace at the edge
         }
-        byte[] body = req.getInputStream().readAllBytes();
+        // Held in memory, so it needs a ceiling. The services set tighter ones per path.
+        byte[] body = req.getContentLengthLong() > MAX_BODY ? null : req.getInputStream().readNBytes(MAX_BODY + 1);
+        if (body == null || body.length > MAX_BODY) {
+            problem(res, 413, "The request is over " + MAX_BODY / (1024 * 1024) + " MB");
+            access(req, route, 413, started, requestId);
+            return;
+        }
         out.method(req.getMethod(), body.length == 0 ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofByteArray(body));
 

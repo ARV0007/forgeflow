@@ -70,7 +70,10 @@ public class SecurityConfig {
                         .requestMatchers("/p/**").permitAll()
                         // Published sites are public by definition; SiteService checks the slug is live.
                         .requestMatchers(HttpMethod.GET, "/s/**").permitAll()
-                        .requestMatchers("/actuator/**").permitAll()
+                        // Health is for load balancers. Everything else under /actuator describes
+                        // the inside of the server, and signup is open, so not even users get it.
+                        .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         // The pricing page is public. Stripe's webhook carries no JWT - its
                         // HMAC signature is the credential, checked in BillingController.

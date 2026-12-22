@@ -76,6 +76,6 @@ class OpenApiContractTest extends ApiTestSupport {
 
         MvcResult page = mvc.perform(MockMvcRequestBuilders.get("/docs.html")).andReturn();
         assertThat(page.getResponse().getStatus()).isEqualTo(200);
-        assertThat(page.getResponse().getContentAsString()).contains("swagger-ui-dist@5.17.14");
+        assertThat(page.getResponse().getContentAsString()).contains("swagger-ui-dist@5.36.0");
     }
 }
