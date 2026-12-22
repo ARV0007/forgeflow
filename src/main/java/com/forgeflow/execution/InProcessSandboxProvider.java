@@ -31,9 +31,9 @@ public class InProcessSandboxProvider implements SandboxProvider {
 
     private static final Logger log = LoggerFactory.getLogger(InProcessSandboxProvider.class);
 
-    /** src= / href= pointing at something local. */
+    /** src= / href= pointing at something local. Possessive (++): an unclosed quote fails at once. */
     private static final Pattern LOCAL_REF =
-            Pattern.compile("(?:src|href)\\s*=\\s*[\"']([^\"'#?]+)[^\"']*[\"']", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("(?:src|href)\\s*+=\\s*+[\"']([^\"'#?]++)[^\"']*+[\"']", Pattern.CASE_INSENSITIVE);
     private static final Pattern ABSOLUTE =
             Pattern.compile("^([a-z]+:)?//|^(data|mailto|tel|javascript):", Pattern.CASE_INSENSITIVE);
 

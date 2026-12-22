@@ -46,7 +46,7 @@ public class ProjectQa {
     /** A small project goes in whole unless its files add up to more than this. */
     static final int WHOLE_PROJECT_MAX_CHARS = 60_000;
     static final String NOT_FOUND = "NOT_FOUND";
-    private static final Pattern CITATION = Pattern.compile("\\[(\\d+(?:\\s*,\\s*\\d+)*)\\]");
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d+(?:\\s*,\\s*\\d+){0,50})\\]");
 
     static final String SYSTEM = """
             You answer questions about one software project, using ONLY the numbered

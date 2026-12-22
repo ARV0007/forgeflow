@@ -1363,6 +1363,7 @@ failed on the old code first (`security/SecurityRegressionTest` and friends).
 | Nothing limited which scripts the workbench page could run | `WorkbenchPolicy` sends a Content-Security-Policy; `docs.html` pins Swagger UI by hash |
 | A public project showed its members' emails to any signed-in user | `MemberService.list` leaves the email out for a `PUBLIC` caller |
 | An MCP tool error could quote SQL | Only errors written for a caller are passed on; the rest are logged |
+| 80 KB of blank lines kept a core busy for 50 seconds inside a regex (ReDoS), in the guardrails and the preview checks | Bounded and possessive patterns; `SlowPatternTest` feeds them 200 KB of the worst case |
 | A password over 72 bytes was a 500 | A 400 that says why |
 
 **Still open, on purpose:** the sign-in token is in localStorage, so a script that ran in
