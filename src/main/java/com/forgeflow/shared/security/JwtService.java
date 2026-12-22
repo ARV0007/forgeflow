@@ -1,5 +1,8 @@
 package com.forgeflow.shared.security;
 
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import java.util.Set;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -32,6 +35,15 @@ import java.util.Optional;
 public class JwtService {
 
     static final String AUTH_TIME = "auth_time";
+    static final String ISSUER = "forgeflow";
+
+    /** Defaults and examples this repository has shipped. Public, so worthless as secrets. */
+    static final Set<String> PUBLISHED_SECRETS = Set.of(
+            "change-me-in-env-this-is-local-only",
+            "change-me-in-env-this-is-local-only-0123456789",
+            "replace-with-at-least-32-random-bytes");
+
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
     private final SecretKey key;
     private final long expiryMillis;
@@ -39,7 +51,7 @@ public class JwtService {
     private final Clock clock;
 
     @Autowired
-    public JwtService(@Value("${forgeflow.jwt.secret}") String secret,
+    public JwtService(@Value("${forgeflow.jwt.secret:}") String secret,
                       @Value("${forgeflow.jwt.expiry-minutes}") long expiryMinutes,
                       @Value("${forgeflow.jwt.max-session-days:30}") long maxSessionDays) {
         this(secret, expiryMinutes, maxSessionDays, Clock.systemUTC());
@@ -47,7 +59,19 @@ public class JwtService {
 
     /** With a clock, so tests can mint tokens "in the past". */
     JwtService(String secret, long expiryMinutes, long maxSessionDays, Clock clock) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        if (PUBLISHED_SECRETS.contains(secret)) {
+            throw new IllegalStateException("JWT_SECRET is an example from the public repository, which anyone can "
+                    + "sign tokens with. Set a private one: openssl rand -base64 48");
+        }
+        if (secret == null || secret.isBlank()) {
+            // Safe on a laptop, and safe if a deploy forgets the variable: nobody can know
+            // this key. The cost is that a restart signs everybody out, and that a gateway
+            // or a second instance can't share it - those must set JWT_SECRET.
+            log.warn("JWT_SECRET is not set - using a random key for this run. Sign-ins will not survive a restart.");
+            this.key = Jwts.SIG.HS256.key().build();
+        } else {
+            this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        }
         this.expiryMillis = expiryMinutes * 60_000L;
         this.maxSession = Duration.ofDays(maxSessionDays);
         this.clock = clock;
@@ -86,6 +110,7 @@ public class JwtService {
     private String mint(String subject, String email, Instant authenticatedAt) {
         Date now = Date.from(clock.instant());
         return Jwts.builder()
+                .issuer(ISSUER)
                 .subject(subject)
                 .claim("email", email)
                 .claim(AUTH_TIME, authenticatedAt.getEpochSecond())
@@ -98,6 +123,7 @@ public class JwtService {
     private Claims parse(String token) {
         return Jwts.parser()
                 .verifyWith(key)
+                .requireIssuer(ISSUER)
                 .clock(() -> Date.from(clock.instant()))
                 .build()
                 .parseSignedClaims(token)

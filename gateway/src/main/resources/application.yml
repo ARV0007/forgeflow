@@ -20,7 +20,7 @@ management:
 gateway:
   # Must match the services' JWT_SECRET: the edge verifies tokens itself, so
   # a forged or expired one never reaches a service.
-  jwt-secret: ${JWT_SECRET:change-me-in-env-this-is-local-only}
+  jwt-secret: ${JWT_SECRET:}
   # Service name -> base URL. In docker-compose.full.yml and deploy/k8s every
   # name points at the same ForgeFlow deployment; splitting one out is
   # changing one URL here.

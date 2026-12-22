@@ -34,7 +34,8 @@ public class MemberService {
     /** Anyone who can see the project can see who else is in it. Owner first. */
     @Transactional(readOnly = true)
     public List<MemberResponse> list(Long projectId, Long callerId) {
-        Project project = access.require(projectId, callerId, Permission.READ).project();
+        ProjectAccess.Grant grant = access.require(projectId, callerId, Permission.READ);
+        Project project = grant.project();
         List<ProjectMember> rows = members.findByIdProjectIdOrderByInvitedAt(projectId);
 
         List<Long> ids = new ArrayList<>();
@@ -47,6 +48,11 @@ public class MemberService {
         out.add(response(owner, project.getOwnerId(), ProjectRole.OWNER, null, project.getCreatedAt()));
         for (ProjectMember m : rows) {
             out.add(response(people.get(m.getUserId()), m.getUserId(), m.getRole(), m.getInvitedBy(), m.getInvitedAt()));
+        }
+        if (grant.role() == ProjectRole.PUBLIC) {
+            // "Public" shares the project with every signed-in stranger. Names, yes; inboxes, no.
+            return out.stream().map(m -> new MemberResponse(m.userId(), null, m.name(), m.avatarUrl(), m.role(),
+                    null, m.invitedAt())).toList();
         }
         return out;
     }

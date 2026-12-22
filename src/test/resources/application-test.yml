@@ -2,6 +2,8 @@
 # instead of it - a file with the same name here would silently replace the
 # real config on the test classpath.
 forgeflow:
+  jwt:
+    secret: test-profile-secret-never-used-anywhere-else
   llm:
     models:
       # A failing scripted call should fail, not quietly consume the next

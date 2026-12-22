@@ -10,6 +10,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -121,6 +124,8 @@ jobs:
       # The deployment files parse, and every service the compose file
       # depends on exists - cheap checks that catch the typos.
       - name: Check deployment files
+        env:
+          JWT_SECRET: ci-only-placeholder-of-at-least-32-characters
         run: |
           docker compose -f docker-compose.full.yml config --quiet
           python3 -c "import yaml,glob; [list(yaml.safe_load_all(open(f))) for f in glob.glob('deploy/k8s/*.yaml')]; print('k8s yaml ok')"

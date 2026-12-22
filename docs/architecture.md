@@ -1347,3 +1347,24 @@ AI rate limit now also covers `judge`, `audits` and `audits/findings/{id}/fix`.
 | The auditor cannot write | `AuditAgentTest` (sabotage-checked) |
 | fetch_docs can't reach non-allowlisted hosts, internal IPs or escape via redirect | `WebDocsFenceTest`, `WebDocsAgentTest` (both fences sabotage-checked) |
 | A failing model hands over once; both failing fails cleanly | `ModelRoutingTest` |
+
+## 30. Security audit (22 Dec 2026)
+
+Thirty checks from a security guide, run against the code. Each hole got a test that
+failed on the old code first (`security/SecurityRegressionTest` and friends).
+
+| What was wrong | What holds it shut now |
+|---|---|
+| `/api/v1/auth/l%6Fgin` was served as a login but never counted by the login limit | `RateLimitRules` matches the decoded path, the one Spring MVC routes by |
+| Visual self-review, agentic search and rerank called the model outside the AI limit | They are in the AI bucket |
+| The JWT secret had a default in a public repository | `JwtService` refuses published values; blank = a random key per run; tokens must name `forgeflow` as issuer |
+| `/actuator/metrics` was public | Only health and info are exposed; the rest is `denyAll` |
+| Request bodies had no size limit | `BodySizeLimit`: 1 MB, 18 MB for chat pictures, 25 MB for a zip; the gateway caps at 25 MB |
+| Nothing limited which scripts the workbench page could run | `WorkbenchPolicy` sends a Content-Security-Policy; `docs.html` pins Swagger UI by hash |
+| A public project showed its members' emails to any signed-in user | `MemberService.list` leaves the email out for a `PUBLIC` caller |
+| An MCP tool error could quote SQL | Only errors written for a caller are passed on; the rest are logged |
+| A password over 72 bytes was a 500 | A 400 that says why |
+
+**Still open, on purpose:** the sign-in token is in localStorage, so a script that ran in
+the workbench could read it (the CSP is there to stop one running). A public project also
+gives every signed-in user READ, which includes its chat history.

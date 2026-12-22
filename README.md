@@ -178,7 +178,8 @@ FORGEFLOW_EMBEDDER=hashing FORGEFLOW_SANDBOX_PROVIDER=in-process \
 | `FORGEFLOW_SANDBOX_PROVIDER` | `docker` | `in-process` where there's no Docker daemon (Render, CI) |
 | `FORGEFLOW_EMBEDDER` | `gemini` | `hashing` = offline, keyword-level embeddings |
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | local compose | Postgres |
-| `JWT_SECRET` | dev-only value | **set this in production** |
+| `JWT_SECRET` | random per run | **set this in production** (`openssl rand -base64 48`): without it a restart signs everyone out. The gateway requires it |
+| `FORGEFLOW_LOG_LEVEL` | `INFO` | `DEBUG` for the app's own detail |
 | `REDIS_URL` | — | share rate limits across instances (`redis://` or `rediss://`) |
 | `FORGEFLOW_BILLING_PROVIDER` | `none` | `fake` (local only) or `stripe` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `APP_BASE_URL` | — | Stripe — setup in `docs/notes.md` §14 |

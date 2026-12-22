@@ -25,7 +25,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info
   # /actuator/health/liveness and /readiness for Kubernetes probes (deploy/k8s).
   endpoint:
     health:
@@ -41,8 +41,7 @@ forgeflow:
     # /mcp needs a personal access token (Connect an agent) or the shared key
     # below. true = no credentials needed, as the service account - a laptop only.
     allow-anonymous: ${FORGEFLOW_MCP_OPEN:false}
-    # Blank = /mcp is open (fine locally). Set it on any public deployment;
-    # clients then send "Authorization: Bearer <key>" or "X-API-Key: <key>".
+    # Blank = only personal tokens work. With a shared key set, clients send "Authorization: Bearer <key>" or "X-API-Key: <key>".
     api-key: ${FORGEFLOW_MCP_API_KEY:}
   llm:
     provider: ${FORGEFLOW_LLM_PROVIDER:gemini}   # gemini | demo (offline stand-in, no key needed)
@@ -65,7 +64,9 @@ forgeflow:
       fallback: ${FORGEFLOW_MODEL_FALLBACK:gemini-2.5-flash}
       big-request-chars: 600
   jwt:
-    secret: ${JWT_SECRET:change-me-in-env-this-is-local-only}
+    # Blank = a random key for this run (fine locally; sign-ins end when the app restarts).
+    # Any deployment, and anything behind the gateway, must set it: openssl rand -base64 48
+    secret: ${JWT_SECRET:}
     # A token lasts this long; active users get a fresh one past the halfway
     # point (sliding session), so only an idle tab is signed out.
     expiry-minutes: 120
@@ -205,7 +206,7 @@ forgeflow:
 
 logging:
   level:
-    com.forgeflow: DEBUG
+    com.forgeflow: ${FORGEFLOW_LOG_LEVEL:INFO}
   pattern:
     # Every line carries its request's trace id (blank outside a request), so
     # grep <traceId> pulls one user action out of an interleaved log.

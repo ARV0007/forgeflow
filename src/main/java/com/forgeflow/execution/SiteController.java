@@ -1,5 +1,6 @@
 package com.forgeflow.execution;
 
+import tools.jackson.databind.ObjectMapper;
 import com.forgeflow.execution.dto.PublishRequest;
 import com.forgeflow.execution.dto.SiteResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,6 +35,8 @@ import java.util.Optional;
  */
 @RestController
 public class SiteController {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final SiteService sites;
 
@@ -84,8 +87,7 @@ public class SiteController {
             return ResponseEntity.ok()
                     .header("Access-Control-Allow-Origin", "*")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(("[" + String.join(",", site.paths().stream().map(p -> "\"" + p.replace("\"", "\\\"") + "\"").toList())
-                            + "]").getBytes(StandardCharsets.UTF_8));
+                    .body(JSON.writeValueAsBytes(site.paths()));
         }
 
         if (path.isEmpty() || path.endsWith("/")) {

@@ -26,6 +26,8 @@ import java.util.stream.Collectors;
 @Component
 public class McpToolExecutor {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(McpToolExecutor.class);
+
     private final ProjectService projects;
     private final AgentService agent;
     private final ProjectFileService files;
@@ -106,7 +108,14 @@ public class McpToolExecutor {
             // read it and recover - the same reasoning as the agent's own
             // self-healing loop. A JSON-RPC error would surface to the user as
             // "the server is broken" and the model could not act on it.
-            return content(e.getClass().getSimpleName() + ": " + e.getMessage(), true);
+            // Only for errors written for a caller, though: a database exception quotes SQL,
+            // table names and other people's values.
+            if (e.getClass().getName().startsWith("com.forgeflow.") || e instanceof IllegalStateException
+                    || e instanceof org.springframework.web.server.ResponseStatusException) {
+                return content(e.getClass().getSimpleName() + ": " + e.getMessage(), true);
+            }
+            log.warn("MCP tool {} failed", name, e);
+            return content("The tool failed. Check its arguments (names up to 120 characters) and try again.", true);
         }
     }
 

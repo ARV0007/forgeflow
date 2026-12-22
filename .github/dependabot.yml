@@ -1,0 +1,14 @@
+# Weekly pull requests for outdated or vulnerable dependencies; CI tests each one.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories: [/, /gateway]
+    schedule: {interval: weekly}
+    groups:
+      spring: {patterns: ["org.springframework*"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directories: [/, /gateway]
+    schedule: {interval: weekly}

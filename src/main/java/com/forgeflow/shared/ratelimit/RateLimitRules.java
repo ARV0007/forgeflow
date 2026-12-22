@@ -1,5 +1,6 @@
 package com.forgeflow.shared.ratelimit;
 
+import org.springframework.web.util.UrlPathHelper;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.time.Duration;
@@ -19,7 +20,9 @@ public class RateLimitRules {
 
     private static final Pattern AI = Pattern.compile(
             "^/api/v1/projects/\\d+/(generate(/stream)?|ask|judge|import/(zip|github)|audits|audits/findings/\\d+/fix|"
-                    + "chat/sessions/\\d+/(messages(/stream)?|retry(/stream)?))$");
+                    + "chat/sessions/\\d+/(messages(/stream)?|messages/\\d+/visual-review|retry(/stream)?))$");
+    private static final Pattern SEARCH = Pattern.compile("^/api/v1/projects/\\d+/search$");
+    private static final UrlPathHelper PATHS = new UrlPathHelper();
     private static final Pattern INVITE = Pattern.compile("^/api/v1/projects/\\d+/members$");
 
     private final Limit auth;
@@ -38,7 +41,9 @@ public class RateLimitRules {
 
     /** @param userId the authenticated caller, or null */
     public Match match(HttpServletRequest request, Long userId) {
-        String path = request.getRequestURI();
+        // Decoded, the way Spring MVC routes it. getRequestURI() is the raw text, so
+        // /api/v1/auth/l%6Fgin was served as a login and never counted as one.
+        String path = PATHS.getPathWithinApplication(request);
         String method = request.getMethod();
         String ip = request.getRemoteAddr();
         boolean post = "POST".equals(method);
@@ -55,7 +60,10 @@ public class RateLimitRules {
             return null;          // anything else anonymous is a 401 anyway, or static/preview content
         }
         // The expensive ones: every call here spends model tokens.
-        if (post && AI.matcher(path).matches()) {
+        boolean modelSearch = SEARCH.matcher(path).matches()
+                && ("agentic".equalsIgnoreCase(request.getParameter("mode"))
+                    || Boolean.parseBoolean(request.getParameter("rerank")));
+        if (modelSearch || (post && AI.matcher(path).matches())) {
             return new Match(ai, "user:" + userId);
         }
         // Invites send nothing today, but they will (email), and they let one

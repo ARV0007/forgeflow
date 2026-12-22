@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ForgeFlow API</title>
   <!-- Swagger UI from a CDN, pinned to an exact version: no dependency to
-       add to the build, and the page is only the viewer - the contract is
+       add to the build. The integrity hashes make the browser refuse
+       anything but those exact files: this page shares its origin with the
+       workbench's sign-in token. The page is only the viewer - the contract is
        openapi.yaml next to it, which the build tests against the code. -->
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui.css"
+        integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
   <style>body { margin: 0; background: #fafafa; }</style>
 </head>
 <body>
   <div id="swagger"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js" crossorigin></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
+          integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
   <script>
     window.ui = SwaggerUIBundle({
       url: '/openapi.yaml',
