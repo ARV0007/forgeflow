@@ -102,7 +102,7 @@
                  Pinned to the 3.8 line: what the build has been verified on. -->
             <groupId>org.apache.kafka</groupId>
             <artifactId>kafka-clients</artifactId>
-            <version>3.8.1</version>
+            <version>4.4.0</version>
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
