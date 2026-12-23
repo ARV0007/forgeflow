@@ -40,6 +40,9 @@ public class ProjectAccess {
         if (role == null) {
             throw notFound();
         }
+        if (needed == Permission.CONVERSATION && !role.allows(needed)) {
+            throw new ForbiddenException("This project is public, but its chats are only for its members");
+        }
         if (!role.allows(needed)) {
             throw new ForbiddenException("Your role on this project (" + role + ") does not allow " + needed);
         }

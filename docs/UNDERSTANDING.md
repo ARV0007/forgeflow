@@ -830,13 +830,26 @@ same single question before doing anything:
 projectAccess.require(projectId, userId, Permission.WRITE);
 ```
 
-It returns the caller's role, or throws. Three permissions, four roles:
+It returns the caller's role, or throws. Four permissions, four roles:
 
-- **READ** — see the project, its files, its chat, its preview and logs
+- **READ** — see the project, its files, its versions, its preview and logs
+- **CONVERSATION** — see how it was made: the chats, what the agent remembered,
+  what it asked permission for (members only)
 - **WRITE** — generate, chat, build, start a preview (anything that spends compute)
 - **ADMIN** — rename, delete, manage members (owner only)
 
 A public project gives every signed-in user READ, and nothing more.
+
+Why is the chat its own permission? People type things into a chat that they'd never
+put in the app: a client's name, a budget, "my boss hates blue". Making a project public
+means "look at what I built", not "read what I said while building it". The sneaky part
+was the side door. A restore point is *named after the prompt* that made it, and the
+publish history repeats that name, so locking only the chat would still have shown the
+words. A visitor now sees "Version" there.
+
+> **Counter-question: why not hide the restore points completely?**
+> Because the versions are code, and the code is what the owner chose to share. Only the
+> label gives the conversation away, so only the label goes.
 
 ### The 404 / 403 rule
 

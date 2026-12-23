@@ -8,17 +8,17 @@ import java.util.Set;
  *
  * The whole permission model is this one table, in one place:
  *
- *              READ   WRITE   ADMIN
- *   OWNER       x       x       x
- *   EDITOR      x       x
- *   VIEWER      x
- *   PUBLIC      x               (not a member - the project is just public)
+ *              READ   CONVERSATION   WRITE   ADMIN
+ *   OWNER       x          x           x       x
+ *   EDITOR      x          x           x
+ *   VIEWER      x          x
+ *   PUBLIC      x                                 (not a member - the project is just public)
  */
 public enum ProjectRole {
 
     OWNER(EnumSet.allOf(Permission.class)),
-    EDITOR(EnumSet.of(Permission.READ, Permission.WRITE)),
-    VIEWER(EnumSet.of(Permission.READ)),
+    EDITOR(EnumSet.of(Permission.READ, Permission.CONVERSATION, Permission.WRITE)),
+    VIEWER(EnumSet.of(Permission.READ, Permission.CONVERSATION)),
     PUBLIC(EnumSet.of(Permission.READ));
 
     private final Set<Permission> granted;

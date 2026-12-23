@@ -605,12 +605,16 @@ still points *into* billing.
 `ProjectAccess.require(projectId, userId, permission)` returns the caller's
 role or throws. Roles map to permissions:
 
-| | READ | WRITE | ADMIN |
-|---|---|---|---|
-| OWNER | ✓ | ✓ | ✓ |
-| EDITOR | ✓ | ✓ | |
-| VIEWER | ✓ | | |
-| anyone, if the project is public | ✓ | | |
+| | READ | CONVERSATION | WRITE | ADMIN |
+|---|---|---|---|---|
+| OWNER | ✓ | ✓ | ✓ | ✓ |
+| EDITOR | ✓ | ✓ | ✓ | |
+| VIEWER | ✓ | ✓ | | |
+| anyone, if the project is public | ✓ | | | |
+
+CONVERSATION covers whatever repeats what people typed: chats and their pictures,
+project memory and approvals. Restore points and releases stay readable, but they are
+named after the prompt that made them, so a visitor sees "Version" instead.
 
 No relationship at all → **404**, identical to a project that doesn't exist.
 A relationship without the permission → **403**.
@@ -1367,5 +1371,7 @@ failed on the old code first (`security/SecurityRegressionTest` and friends).
 | A password over 72 bytes was a 500 | A 400 that says why |
 
 **Still open, on purpose:** the sign-in token is in localStorage, so a script that ran in
-the workbench could read it (the CSP is there to stop one running). A public project also
-gives every signed-in user READ, which includes its chat history.
+the workbench could read it (the CSP is there to stop one running).
+
+**Closed a day later:** a public project used to show its chat history to every signed-in
+user. "Public" now shares the app and not the conversation (17.3, CONVERSATION).

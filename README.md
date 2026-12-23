@@ -68,7 +68,7 @@ How each number is produced: `evals/` and [`docs/WORKLOG.md`](docs/WORKLOG.md).
 
 | Area | Features |
 |---|---|
-| **Projects** | create, list, rename, delete; share with **editors** and **viewers**; public projects |
+| **Projects** | create, list, rename, delete; share with **editors** and **viewers**; public projects (the app and its code, never the chats) |
 | **Auth** | sign up, log in (JWT), get / edit my profile |
 | **AI generation** | **screenshot to app** (paste a screenshot or sketch; Gemini builds from it); chat sessions with **memory** (last 10 messages, plus **older messages recalled** by search when a request refers back); streaming replies; **retry if failed**; a self-healing build gate; targeted `edit_file` changes; errors from the running preview fed back to the agent |
 | **Files** | file tree, file content, save by hand, **download as zip**, who created / last changed each file |

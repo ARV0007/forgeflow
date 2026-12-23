@@ -37,7 +37,15 @@ public class CheckpointService {
 
     public record Summary(long id, String kind, String label, Long runId, Long createdBy, Instant createdAt,
                           int fileCount, int added, int removed, int changed) {
+
+        /** For a visitor to a public project: an AI run's label IS the prompt somebody typed. */
+        Summary withoutLabel() {
+            return new Summary(id, kind, HIDDEN_LABEL, runId, createdBy, createdAt, fileCount, added, removed, changed);
+        }
     }
+
+    /** What a label reads as to somebody who may not see the conversation. */
+    public static final String HIDDEN_LABEL = "Version";
 
     public record FileChange(String path, String status, int additions, int deletions, String diff,
                              boolean truncated) {

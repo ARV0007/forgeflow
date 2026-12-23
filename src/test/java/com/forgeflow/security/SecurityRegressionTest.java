@@ -1,9 +1,12 @@
 package com.forgeflow.security;
 
 import com.forgeflow.support.ApiTestSupport;
+import com.forgeflow.workspace.CheckpointService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import tools.jackson.databind.JsonNode;
@@ -14,6 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** One test per hole found in the December 2026 security audit. Each failed before its fix. */
 class SecurityRegressionTest extends ApiTestSupport {
+
+    @Autowired
+    private JdbcTemplate jdbc;
+    @Autowired
+    private CheckpointService checkpoints;
 
     private MockHttpServletResponse anonymous(String path) throws Exception {
         return mvc.perform(MockMvcRequestBuilders.get(path)).andReturn().getResponse();
@@ -41,6 +49,42 @@ class SecurityRegressionTest extends ApiTestSupport {
         assertThat(seen).hasSize(2);
         assertThat(seen.toString()).doesNotContain(owner.email()).doesNotContain(viewer.email());
         assertThat(get("/api/v1/projects/" + id + "/members", viewer, 200).toString()).contains(owner.email());
+    }
+
+    /**
+     * "Public" shares the app, not the conversation that built it. The prompt must not come back
+     * by a side door either: a restore point is named after it, and a publish repeats that name.
+     */
+    @Test
+    void aPublicProjectKeepsItsConversationToItsMembers() {
+        Account owner = signup("owner");
+        Account viewer = signup("viewer");
+        Account passerby = signup("passerby");
+        long id = createProject(owner, "open");
+        String base = "/api/v1/projects/" + id;
+        String secret = "for my client Zephyrine";
+        post(base + "/members", owner, Map.of("email", viewer.email(), "role", "VIEWER"), 201);
+        long chat = post(base + "/chat/sessions", owner, Map.of("title", secret), 201).path("id").asLong();
+        post(base + "/memories", owner, Map.of("content", secret), 201);
+        jdbc.update("INSERT INTO project_files (project_id, path, content) VALUES (?, 'index.html', '<h1>hi</h1>')", id);
+        checkpoints.record(id, "RUN", "Build a page " + secret, null, owner.id());
+        post(base + "/site", owner, null, 200);
+        call(HttpMethod.PUT, base, owner, Map.of("name", "open", "isPublic", true), 200);
+
+        String[] conversation = {"/chat/sessions", "/chat/sessions/" + chat + "/messages",
+                "/chat/sessions/" + chat + "/messages/1/attachments/1", "/memories", "/approvals"};
+        for (String path : conversation) {
+            get(base + path, passerby, 403);
+        }
+        for (String path : new String[]{"", "/files", "/files/content?path=index.html", "/checkpoints", "/site", "/members"}) {
+            assertThat(get(base + path, passerby, 200).toString()).as(path).doesNotContain("Zephyrine");
+        }
+        // Members still see all of it, whatever their role.
+        for (Account member : new Account[]{owner, viewer}) {
+            for (String path : new String[]{"/chat/sessions", "/memories", "/checkpoints", "/site"}) {
+                assertThat(get(base + path, member, 200).toString()).as(path).contains("Zephyrine");
+            }
+        }
     }
 
     /** BCrypt reads 72 bytes and refuses more; that must be the user's error to fix, not ours. */
