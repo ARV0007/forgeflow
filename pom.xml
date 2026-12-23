@@ -99,10 +99,10 @@
                  poll loop per subscription (shared/events/KafkaEventBus) -
                  small enough to own, and it keeps the delivery semantics
                  (manual commits, retries, dead-letter topic) visible.
-                 Pinned to the 3.8 line: what the build has been verified on. -->
+                 No version here: Spring Boot picks it, so security fixes arrive
+                 with Spring Boot upgrades (3.8.1 was pinned and had known CVEs). -->
             <groupId>org.apache.kafka</groupId>
             <artifactId>kafka-clients</artifactId>
-            <version>3.8.1</version>
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
