@@ -76,6 +76,11 @@ public class ProjectService {
         return ProjectResponse.from(g.project(), g.role());
     }
 
+    /** For anything that repeats what people typed: members only, 403 for a visitor to a public project. */
+    public void requireConversation(Long id, Long userId) {
+        access.require(id, userId, Permission.CONVERSATION);
+    }
+
     /** WRITE access: generating, chatting, building, previewing. 404 or 403 otherwise. */
     public ProjectResponse requireWrite(Long id, Long userId) {
         ProjectAccess.Grant g = access.require(id, userId, Permission.WRITE);

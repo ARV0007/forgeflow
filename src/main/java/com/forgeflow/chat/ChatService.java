@@ -96,7 +96,7 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ChatSessionResponse> listSessions(Long projectId, Long userId) {
-        projects.getById(projectId, userId);
+        projects.requireConversation(projectId, userId);
         return sessions.findByProjectIdAndDeletedAtIsNullOrderByUpdatedAtDesc(projectId).stream()
                 .map(ChatSessionResponse::from).toList();
     }
@@ -130,7 +130,7 @@ public class ChatService {
     /** Spec: "Load Full Chat History". The whole conversation, oldest first. */
     @Transactional(readOnly = true)
     public List<ChatMessageResponse> history(Long projectId, Long sessionId, Long userId) {
-        projects.getById(projectId, userId);
+        projects.requireConversation(projectId, userId);
         load(projectId, sessionId);
         List<ChatMessage> all = messages.findBySessionIdOrderByIdAsc(sessionId);
         List<Long> ids = all.stream().map(ChatMessage::getId).toList();
@@ -400,7 +400,7 @@ public class ChatService {
     @Transactional(readOnly = true)
     public AttachmentStore.Stored attachment(Long projectId, Long sessionId, Long messageId, Long attachmentId,
                                              Long userId) {
-        projects.getById(projectId, userId);
+        projects.requireConversation(projectId, userId);
         load(projectId, sessionId);
         ChatMessage m = messages.findById(messageId)
                 .filter(x -> x.getSessionId().equals(sessionId))

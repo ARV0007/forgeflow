@@ -27,7 +27,7 @@ public class ApprovalController {
     @GetMapping
     public List<Approvals.Request> list(@PathVariable Long projectId,
                                         @RequestParam(defaultValue = "false") boolean pending, Authentication auth) {
-        projects.getById(projectId, (Long) auth.getPrincipal());
+        projects.requireConversation(projectId, (Long) auth.getPrincipal());
         return approvals.list(projectId, pending);
     }
 

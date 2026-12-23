@@ -3,6 +3,7 @@ package com.forgeflow.execution;
 import com.forgeflow.execution.dto.SiteResponse;
 import com.forgeflow.shared.ResourceNotFoundException;
 import com.forgeflow.workspace.CheckpointService;
+import com.forgeflow.workspace.Permission;
 import com.forgeflow.workspace.ProjectService;
 import com.forgeflow.workspace.dto.ProjectResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -85,8 +86,10 @@ public class SiteService {
 
     @Transactional(readOnly = true)
     public SiteResponse get(Long projectId, Long userId) {
-        projects.getById(projectId, userId);
-        return describe(projectId).orElseThrow(() -> new ResourceNotFoundException("This project hasn't been published"));
+        boolean member = projects.getById(projectId, userId).role().allows(Permission.CONVERSATION);
+        SiteResponse site = describe(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("This project hasn't been published"));
+        return member ? site : withoutLabels(site);
     }
 
     /** For the public server: the live version behind a slug, if any. Deleted projects serve nothing. */
@@ -103,6 +106,13 @@ public class SiteService {
     @Transactional(readOnly = true)
     public Optional<String> read(Live site, String path) {
         return site.paths().contains(path) ? checkpoints.contentAt(site.projectId(), site.checkpointId(), path) : Optional.empty();
+    }
+
+    /** Releases are named after the prompts that made them, which a visitor may not read. */
+    private static SiteResponse withoutLabels(SiteResponse s) {
+        return new SiteResponse(s.slug(), s.url(), s.live(), s.checkpointId(), CheckpointService.HIDDEN_LABEL,
+                s.publishedAt(), s.releases().stream().map(r -> new SiteResponse.Release(r.checkpointId(),
+                        CheckpointService.HIDDEN_LABEL, r.publishedAt())).toList());
     }
 
     private Optional<SiteResponse> describe(Long projectId) {

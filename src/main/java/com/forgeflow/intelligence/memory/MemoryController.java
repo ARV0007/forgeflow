@@ -33,7 +33,7 @@ public class MemoryController {
 
     @GetMapping
     public List<ProjectMemory.Fact> list(@PathVariable Long projectId, Authentication auth) {
-        projects.getById(projectId, (Long) auth.getPrincipal());
+        projects.requireConversation(projectId, (Long) auth.getPrincipal());
         return memory.list(projectId);
     }
 

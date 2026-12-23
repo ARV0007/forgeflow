@@ -277,9 +277,10 @@ paths:
     parameters: [{ $ref: "#/components/parameters/projectId" }]
     get:
       tags: [Chat]
-      summary: List chat sessions (READ), most recent first
+      summary: List chat sessions (members), most recent first
       responses:
         "200": { description: Sessions, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ChatSession" } } } } }
+        "403": { description: "The project is public and you are not a member of it" }
     post:
       tags: [Chat]
       summary: Create a chat session (WRITE)
@@ -313,9 +314,10 @@ paths:
     parameters: [{ $ref: "#/components/parameters/projectId" }, { $ref: "#/components/parameters/sessionId" }]
     get:
       tags: [Chat]
-      summary: Load the full chat history (READ), oldest first
+      summary: Load the full chat history (members), oldest first
       responses:
         "200": { description: Messages, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } } } } }
+        "403": { description: "The project is public and you are not a member of it" }
     post:
       tags: [Chat]
       summary: Send a message and wait for the reply (WRITE)
@@ -345,9 +347,10 @@ paths:
       - { name: attachmentId, in: path, required: true, schema: { type: integer, format: int64 } }
     get:
       tags: [Chat]
-      summary: An image sent with a message (READ)
+      summary: An image sent with a message (members)
       responses:
         "200": { description: The image, content: { image/png: { schema: { type: string, format: binary } }, image/jpeg: { schema: { type: string, format: binary } }, image/webp: { schema: { type: string, format: binary } } } }
+        "403": { description: "The project is public and you are not a member of it" }
         "404": { $ref: "#/components/responses/Problem" }
 
   /api/v1/projects/{projectId}/chat/sessions/{sessionId}/messages/{messageId}/visual-review:
@@ -758,11 +761,12 @@ paths:
     parameters: [{ $ref: "#/components/parameters/projectId" }]
     get:
       tags: [Chat]
-      summary: What the agent asked permission for - today, deleting files (READ)
+      summary: What the agent asked permission for - today, deleting files (members)
       parameters:
         - { name: pending, in: query, description: only requests still waiting, schema: { type: boolean, default: false } }
       responses:
         "200": { description: Newest first, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Approval" } } } } }
+        "403": { description: "The project is public and you are not a member of it" }
   /api/v1/projects/{projectId}/approvals/{approvalId}/approve:
     parameters:
       - { $ref: "#/components/parameters/projectId" }
@@ -787,9 +791,10 @@ paths:
     parameters: [{ $ref: "#/components/parameters/projectId" }]
     get:
       tags: [Search]
-      summary: Project memory - facts every run and chat in this project starts with (READ)
+      summary: Project memory - facts every run and chat in this project starts with (members)
       responses:
         "200": { description: Oldest first, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/MemoryFact" } } } } }
+        "403": { description: "The project is public and you are not a member of it" }
     post:
       tags: [Search]
       summary: Remember a fact about this project (WRITE)

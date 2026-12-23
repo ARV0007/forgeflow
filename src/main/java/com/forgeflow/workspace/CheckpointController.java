@@ -33,8 +33,10 @@ public class CheckpointController {
     public List<CheckpointService.Summary> list(@PathVariable Long projectId,
                                                 @RequestParam(defaultValue = "50") int limit,
                                                 Authentication auth) {
-        projects.getById(projectId, caller(auth));
-        return checkpoints.list(projectId, Math.max(1, Math.min(limit, 200)));
+        ProjectRole role = projects.getById(projectId, caller(auth)).role();
+        List<CheckpointService.Summary> list = checkpoints.list(projectId, Math.max(1, Math.min(limit, 200)));
+        return role.allows(Permission.CONVERSATION) ? list
+                : list.stream().map(CheckpointService.Summary::withoutLabel).toList();
     }
 
     /** Changes from {@code against} (default: the checkpoint before this one) to this one. */

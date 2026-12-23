@@ -270,6 +270,11 @@ async function createProject(name, stack = 'STATIC') {
 // ── chat sessions ───────────────────────────────────────
 
 async function loadSessions(selectId) {
+  if (state.role === 'PUBLIC') {
+    $('session-list').innerHTML = '<li class="session-empty">Chats are only for the project\'s members</li>';
+    state.sessionId = null;
+    return;
+  }
   const sessions = await api(`/api/v1/projects/${state.projectId}/chat/sessions`);
   const list = $('session-list');
   list.innerHTML = '';
@@ -326,7 +331,8 @@ function resetThread(hasMessages = false) {
   if (hasMessages) { thread.innerHTML = ''; return; }
   thread.innerHTML = `
     <div class="empty">
-      <p>${canWrite() ? 'What should we build?' : 'Nothing in this chat yet.'}</p>
+      <p>${canWrite() ? 'What should we build?'
+        : state.role === 'PUBLIC' ? 'You can look at the code and the preview.' : 'Nothing in this chat yet.'}</p>
       <p class="empty-sub">Describe it in a sentence. The agent writes the files, runs a build,
          and fixes what fails before it says it's done.</p>
       ${canWrite() ? `<div class="chips">
